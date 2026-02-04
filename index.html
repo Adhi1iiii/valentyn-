@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine?</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background-color: hotpink;
+}
+
+/* Falling 🎀 Columns */
+.sadColumn {
+  position: fixed;
+  top: -40px;
+  font-size: 22px;
+  animation: fallLoop 10s linear infinite;
+  opacity: 0.85;
+}
+
+@keyframes fallLoop {
+  from { transform: translateY(0); }
+  to { transform: translateY(130vh); }
+}
+
+/* Main container */
+.container {
+  position: relative;
+  z-index: 10;
+  top: 18vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-size: clamp(28px, 6vw, 48px);
+  font-weight: bold;
+  color: white;
+}
+
+/* Buttons */
+.buttons {
+  margin-top: 25px;
+  position: relative;
+  width: 300px;
+  height: 120px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+button {
+  font-size: 20px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#yesBtn {
+  background: white;
+  color: hotpink;
+  font-weight: bold;
+}
+
+#noBtn {
+  background: #ff4f91;
+  color: white;
+  position: relative;
+}
+
+/* YES Result */
+.result {
+  display: none;
+  font-size: clamp(30px, 7vw, 56px);
+  font-weight: bold;
+  color: white;
+  margin-top: 25px;
+}
+
+/* Graffiti */
+.graffiti {
+  position: fixed;
+  font-size: 28px;
+  opacity: 0.9;
+}
+
+/* Sparkle cursor trail */
+.sparkle {
+  position: fixed;
+  font-size: 18px;
+  pointer-events: none;
+  animation: sparkleFade 0.9s forwards;
+}
+
+@keyframes sparkleFade {
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* Polka Dot Screen */
+.polkaScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: red;
+  display: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.dot {
+  position: absolute;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="question">hlo ji, will you be my valentine?</h1>
+
+  <div class="buttons" id="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+
+  <div class="result" id="result">hm :3 must've been the wind >.<</div>
+</div>
+
+<div class="polkaScreen" id="polkaScreen"></div>
+
+<script>
+// Create smooth falling 🎀 columns
+let ribbonElements = [];
+
+for (let i = 0; i < 18; i++) {
+  let col = document.createElement("div");
+  col.className = "sadColumn";
+  col.innerText = "🎀";
+  col.style.left = (i * 5.5) + "vw";
+  col.style.animationDelay = (Math.random() * 10) + "s";
+  col.style.fontSize = (18 + Math.random() * 14) + "px";
+  col.style.animationDuration = (8 + Math.random() * 6) + "s";
+  document.body.appendChild(col);
+  ribbonElements.push(col);
+}
+
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+
+// Slight NO movement only
+function moveNo() {
+  let moveX = (Math.random() - 0.5) * 120;
+  let moveY = (Math.random() - 0.5) * 80;
+  noBtn.style.transform = `translate(${moveX}px, ${moveY}px)`;
+
+  // YES grows gradually
+  let size = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+  yesBtn.style.fontSize = (size + 2) + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+noBtn.addEventListener("touchstart", moveNo);
+noBtn.addEventListener("click", e => e.preventDefault());
+
+// 🎀 → 🥺 when hovering NO
+noBtn.addEventListener("mouseenter", () => {
+  ribbonElements.forEach(r => r.innerText = "🥺");
+});
+
+// 🥺 → 🎀 when leaving NO
+noBtn.addEventListener("mouseleave", () => {
+  ribbonElements.forEach(r => r.innerText = "🎀");
+});
+
+// YES click event
+yesBtn.addEventListener("click", () => {
+  document.getElementById("buttons").style.display = "none";
+  document.getElementById("question").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  // STOP & REMOVE 🎀 rain
+  ribbonElements.forEach(r => r.remove());
+
+  // Emoji graffiti burst (MORE)
+  let emojis = ["😖", "💖", "😼", "❤️", "🫶🏻", "✨", "🌹"];
+  for (let i = 0; i < 180; i++) {
+    let g = document.createElement("div");
+    g.className = "graffiti";
+    g.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+    g.style.left = Math.random() * 100 + "vw";
+    g.style.top = Math.random() * 100 + "vh";
+    document.body.appendChild(g);
+  }
+
+  // Show red polka dot screen
+  const polka = document.getElementById("polkaScreen");
+  polka.style.display = "block";
+
+  // Create black polka dots with 🎀 inside
+  for (let i = 0; i < 120; i++) {
+    let dot = document.createElement("div");
+    dot.className = "dot";
+    dot.innerText = "🎀";
+    dot.style.left = Math.random() * 100 + "vw";
+    dot.style.top = Math.random() * 100 + "vh";
+    polka.appendChild(dot);
+  }
+});
+
+// Sparkle cursor trail
+document.addEventListener("mousemove", sparkle);
+document.addEventListener("touchmove", (e) => sparkle(e.touches[0]));
+
+function sparkle(e) {
+  let s = document.createElement("div");
+  s.className = "sparkle";
+  let sparkles = ["."];
+  s.innerText = sparkles[Math.floor(Math.random() * sparkles.length)];
+  s.style.left = e.clientX + "px";
+  s.style.top = e.clientY + "px";
+  document.body.appendChild(s);
+
+  setTimeout(() => s.remove(), 900);
+}
+</script>
+
+</body>
+</html>
